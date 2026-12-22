@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Color Dice</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    background: #07120f;
+}
+
+.background {
+    position: fixed;
+    inset: -25px;
+    z-index: -3;
+    background:
+        linear-gradient(120deg, #06120eaa, #080c19bb),
+        url("https://img.pikbest.com/backgrounds/20241221/christmas-day-social-media-poster-featuring-holiday-themed-graphics-and-ample-copyspace_11281835.jpg!sw800");
+    background-size: cover;
+    background-position: center;
+    filter: blur(9px) brightness(.65);
+    transform: scale(1.06);
+}
+
+.background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #061b14aa, #080d1bcc);
+}
+
+.lights {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 10% 20%, #e52e3b55, transparent 18%),
+        radial-gradient(circle at 90% 25%, #e6ad3650, transparent 20%),
+        radial-gradient(circle at 15% 85%, #19b86c40, transparent 20%),
+        radial-gradient(circle at 85% 85%, #d52e3e40, transparent 20%);
+    filter: blur(35px);
+}
+
+.snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: .55;
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, white 99%, transparent),
+        radial-gradient(2px 2px at 100px 150px, white 99%, transparent),
+        radial-gradient(3px 3px at 180px 80px, white 99%, transparent),
+        radial-gradient(2px 2px at 250px 200px, white 99%, transparent);
+    background-size: 300px 250px;
+    animation: snow 12s linear infinite;
+}
+
+@keyframes snow {
+    from { background-position: 0 0; }
+    to { background-position: 100px 500px; }
+}
+
+.container {
+    position: relative;
+    width: 92%;
+    max-width: 680px;
+    padding: 35px;
+    margin: 35px 0;
+    background: rgba(9, 20, 17, .78);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 25px;
+    box-shadow: 0 25px 80px #0009, inset 0 1px 0 #ffffff15;
+    overflow: hidden;
+}
+
+.container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    width: 70%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d8b45d, #e34b4b, transparent);
+}
+
+.header { text-align: center; }
+
+.Christmas {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 32px;
+    letter-spacing: -1px;
+}
+
+h1 span { color: #e6bf69; }
+
+.subtitle {
+    color: #a8b4ab;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.decor {
+    position: absolute;
+    font-size: 32px;
+    opacity: .75;
+    filter: drop-shadow(0 0 12px #e7b44b55);
+}
+
+.decor.left { top: 20px; left: 18px; }
+.decor.right { top: 20px; right: 18px; }
+
+/* DICE */
+
+.dice {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 35px 0 30px;
+}
+
+.die {
+    aspect-ratio: 1;
+    border-radius: 19%;
+    background: rgba(255,255,255,.055);
+    border: 3px solid rgba(255,255,255,.2);
+    display: grid;
+    place-items: center;
+    padding: 18%;
+    transition: background .15s, box-shadow .15s;
+    box-shadow: 0 8px 20px #0005, inset 0 2px 5px #ffffff30;
+}
+
+.pips {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 8%;
+}
+
+.pip {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px #0006, inset 0 1px 2px #ffffff99;
+    opacity: 0;
+}
+
+.pip.visible { opacity: 1; }
+
+.rolling {
+    animation: shake .12s infinite alternate;
+}
+
+@keyframes shake {
+    from { transform: rotate(-5deg) scale(.96); }
+    to { transform: rotate(5deg) scale(1.04); }
+}
+
+.final {
+    animation: pop .35s ease-out;
+}
+
+@keyframes pop {
+    0% { transform: scale(.8); }
+    65% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* SETTINGS */
+
+.settings {
+    padding: 20px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 16px;
+}
+
+.settings h3 {
+    margin: 0 0 15px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #c2c9c2;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+}
+
+.option {
+    padding: 12px 4px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 11px;
+    cursor: pointer;
+    text-align: center;
+    color: #c4ccc5;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.option:hover { background: #ffffff15; }
+
+.option:has(input:checked) {
+    background: #ffffff15;
+    border-color: #d8b45d;
+    color: white;
+}
+
+.option input {
+    display: block;
+    margin: 0 auto 8px;
+    accent-color: #e5c36c;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 17px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #a82d35, #d54843, #a82d35);
+    background-size: 200%;
+    color: white;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 6px 25px #c52d3535;
+    transition: .25s;
+}
+
+button:hover:not(:disabled) {
+    background-position: right;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px #c52d3560;
+}
+
+button:disabled { opacity: .6; cursor: wait; }
+
+.result {
+    text-align: center;
+    color: #aeb9b0;
+    font-size: 12px;
+    margin-top: 20px;
+    min-height: 18px;
+}
+
+.footer {
+    text-align: center;
+    color: #64776c;
+    font-size: 10px;
+    margin-top: 22px;
+    letter-spacing: 2px;
+}
+
+@media(max-width: 500px) {
+    .container { padding: 22px; }
+    .dice { gap: 7px; }
+    .die { border-width: 2px; }
+    .pips { gap: 5%; }
+    h1 { font-size: 25px; }
+    .options { gap: 5px; }
+    .option { font-size: 10px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="lights"></div>
+<div class="snow"></div>
+
+<div class="container">
+
+    <div class="decor left">🎄</div>
+    <div class="decor right">🎅</div>
+
+    <div class="header">
+        <div class="Christmas">❄️ 🎁 ✨</div>
+        <h1>Christmas <span>Dice</span></h1>
+        <div class="subtitle">A little Christmas luck never hurts.</div>
+    </div>
+
+    <div class="dice">
+        <div class="die"></div>
+        <div class="die"></div>
+        <div class="die"></div>
+        <div class="die"></div>
+    </div>
+
+    <div class="settings">
+        <h3>❄ EXCLUDE A COLOR</h3>
+
+        <div class="options">
+            <label class="option">
+                <input type="radio" name="exclude" value="none" checked>
+                None
+            </label>
+            <label class="option">
+                <input type="radio" name="exclude" value="Yellow">
+                🟡 Yellow
+            </label>
+            <label class="option">
+                <input type="radio" name="exclude" value="Red">
+                🔴 Red
+            </label>
+            <label class="option">
+                <input type="radio" name="exclude" value="Blue">
+                🔵 Blue
+            </label>
+            <label class="option">
+                <input type="radio" name="exclude" value="Green">
+                🟢 Green
+            </label>
+        </div>
+    </div>
+
+    <button id="rollButton">🎲 ROLL THE DICE</button>
+
+    <div class="result" id="result">
+        ✨ Ready for some Christmas luck?
+    </div>
+
+    <div class="footer">✦ MERRY CHRISTMAS ✦</div>
+
+</div>
+
+<script>
+const colors = {
+    Yellow: "#FFD43B",
+    Red: "#F04444",
+    Blue: "#398BFF",
+    Green: "#35CE79"
+};
+
+const dice = document.querySelectorAll(".die");
+const button = document.getElementById("rollButton");
+const result = document.getElementById("result");
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function randomColor(excluded) {
+    const available = Object.keys(colors).filter(
+        color => color !== excluded
+    );
+
+    return available[Math.floor(Math.random() * available.length)];
+}
+
+// Create realistic dice dots
+function createPips(die, number) {
+    const pipLayouts = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+    };
+
+    die.innerHTML = '<div class="pips"></div>';
+
+    const container = die.querySelector(".pips");
+    const positions = pipLayouts[number];
+
+    for (let i = 0; i < 9; i++) {
+        const pip = document.createElement("div");
+        pip.className = "pip";
+
+        if (positions.includes(i)) {
+            pip.classList.add("visible");
+        }
+
+        container.appendChild(pip);
+    }
+}
+
+function showDie(die, color) {
+    die.style.background = colors[color];
+    die.style.borderColor = colors[color];
+    die.style.boxShadow =
+        `0 8px 20px #0005, 0 0 25px ${colors[color]}55, inset 0 2px 5px #ffffff55`;
+
+    createPips(die, Math.floor(Math.random() * 6) + 1);
+}
+
+// Initialize dice
+dice.forEach(die => createPips(die, 1));
+
+async function rollDice() {
+    if (button.disabled) return;
+
+    button.disabled = true;
+    result.textContent = "❄ Rolling...";
+
+    const excluded = document.querySelector(
+        'input[name="exclude"]:checked'
+    ).value;
+
+    dice.forEach(die => {
+        die.classList.remove("final");
+        die.classList.add("rolling");
+    });
+
+    try {
+        // Animation: all colors can appear
+        for (let i = 0; i < 18; i++) {
+            dice.forEach(die => {
+                showDie(die, randomColor("none"));
+            });
+
+            await sleep(90 + i * 8);
+        }
+
+        // Final results: excluded color cannot appear
+        dice.forEach(die => {
+            showDie(die, randomColor(excluded));
+        });
+
+        dice.forEach(die => {
+            die.classList.remove("rolling");
+            die.classList.add("final");
+        });
+
+        result.textContent = "🎄 All dice rolled!";
+
+    } catch (error) {
+        console.error(error);
+        result.textContent = "Something went wrong. Try again!";
+    } finally {
+        dice.forEach(die => die.classList.remove("rolling"));
+        button.disabled = false;
+    }
+}
+
+button.addEventListener("click", rollDice);
+</script>
+
+</body>
+</html>
